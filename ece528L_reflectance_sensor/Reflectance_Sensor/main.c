@@ -10,7 +10,7 @@
  * To verify the pinout of the user buttons and LEDs, refer to the MSP432P401R SimpleLink Microcontroller LaunchPad Development Kit User's Guide
  * Link: https://docs.rs-online.com/3934/A700000006811369.pdf
  *
- * @author
+ * @author Napat Sungkamee
  */
 
 #include <stdint.h>
@@ -20,6 +20,23 @@
 #include "inc/GPIO.h"
 #include "inc/Reflectance_Sensor.h"
 #include "inc/Print_Binary.h"
+
+#define PWM_NOMINAL 2500
+
+static uint32_t Timer_A1_ms_elapsed = 0;
+
+typedef enum
+{
+    CENTER = 0b00011000,
+    SLIGHT_RIGHT_CENTER = 0b00111000,
+    SLIGHT_LEFT_CENTER = 0b00011100,
+    FAR_RIGHT = 0b10000000,
+    FAR_LEFT = 0b00000001,
+    RIGHT_TURN = 0b11111000,
+    LEFT_TURN = 0b000110000,
+    T_INTERSECTION = 0b11111111,
+    DEAD_END = 0b00000000
+} Line_Position;
 
 void Detect_Line_Position(uint8_t reflectance_sensor_data);
 
@@ -53,39 +70,40 @@ int main(void)
 void Detect_Line_Position(uint8_t reflectance_sensor_data)
 {
     switch(reflectance_sensor_data) {
-    case 0b00011000: {
+    case CENTER: {
         LED1_Output(RED_LED_OFF);
         LED2_Output(RGB_LED_GREEN);
+
     } break;
-    case 0b00011100: {
+    case SLIGHT_RIGHT_CENTER: {
             LED1_Output(RED_LED_OFF);
             LED2_Output(RGB_LED_YELLOW);
         } break;
-    case 0b00111000: {
+    case SLIGHT_LEFT_CENTER: {
             LED1_Output(RED_LED_OFF);
             LED2_Output(RGB_LED_PINK);
         } break;
-    case 0b00000001: {
+    case FAR_RIGHT: {
             LED1_Output(RED_LED_OFF);
             LED2_Output(RGB_LED_WHITE);
         } break;
-    case 0b10000000: {
+    case FAR_LEFT: {
             LED1_Output(RED_LED_OFF);
             LED2_Output(RGB_LED_SKY_BLUE);
         } break;
-    case 0b11111000: {
+    case LEFT_TURN: {
             LED1_Output(RED_LED_ON);
             LED2_Output(RGB_LED_WHITE);
         } break;
-    case 0b00011111: {
+    case RIGHT_TURN: {
             LED1_Output(RED_LED_ON);
             LED2_Output(RGB_LED_SKY_BLUE);
         } break;
-    case 0b11111111: {
+    case T_INTERSECTION: {
             LED1_Output(RED_LED_OFF);
             LED2_Output(RGB_LED_BLUE);
         } break;
-    case 0b00000000: {
+    case DEAD_END: {
             LED1_Output(RED_LED_OFF);
             LED2_Output(RGB_LED_RED);
         } break;
@@ -96,3 +114,5 @@ void Detect_Line_Position(uint8_t reflectance_sensor_data)
 
     }
 }
+
+
